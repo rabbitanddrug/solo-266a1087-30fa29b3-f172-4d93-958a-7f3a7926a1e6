@@ -55,10 +55,21 @@ services:
     container_name: stress
     environment:
       WEB_URL: http://web:8080
-      DURATION_SEC: ${DURATION_SEC:-60}     # 压测总时长
-      WORKERS: ${WORKERS:-10}               # 并发协程数
+      DURATION_SEC: ${DURATION_SEC:-60}     # 压测总时长（demo 场景）
+      WORKERS: ${WORKERS:-10}               # 并发协程数（demo 场景）
       TRIGGER_CUTOVER: ${TRIGGER_CUTOVER:-1} # 在 40% 时点触发切流（等价于网页按钮）
       CUTOVER_FRAC: ${CUTOVER_FRAC:-0.4}
+      # 大规模场景：SCENARIO=big 时跑 12 单 × 4 块 × 2MiB（默认 demo 小报文全场景）
+      SCENARIO: ${SCENARIO:-demo}
+      BIG_ORDERS: ${BIG_ORDERS:-12}
+      BIG_CHUNKS: ${BIG_CHUNKS:-4}
+      BIG_CHUNK_MB: ${BIG_CHUNK_MB:-2}
+      BIG_CUTOVER_AT: ${BIG_CUTOVER_AT:-6} # big 场景开跑后多少秒触发切流
+      # FAULT_INJECT=1 时压测端经 docker.sock 自治演练“新库中途故障 -> 恢复 -> 重试切流”
+      FAULT_INJECT: ${FAULT_INJECT:-0}
+      NEW_DB_CONTAINER: db-new
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
     depends_on:
       web:
         condition: service_healthy
